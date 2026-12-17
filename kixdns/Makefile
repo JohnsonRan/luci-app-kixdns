@@ -4,8 +4,8 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=kixdns
-PKG_VERSION:=0.2.0
-PKG_RELEASE:=4
+PKG_VERSION:=0.2.1
+PKG_RELEASE:=1
 
 # CI places a static musl binary here so the SDK only needs to package it.
 # Source builds remain the fallback for normal OpenWrt feed users.
@@ -15,9 +15,9 @@ KIXDNS_USE_PREBUILT:=$(if $(wildcard $(KIXDNS_PREBUILT)),1)
 ifeq ($(KIXDNS_USE_PREBUILT),)
 PKG_SOURCE_PROTO:=git
 PKG_SOURCE_URL:=https://github.com/olicesx/kixdns.git
-PKG_SOURCE_DATE:=2026-10-29
-PKG_SOURCE_VERSION:=92b4f6c3eeaec5d576ee6e6fe5ee98189912e4c7
-PKG_MIRROR_HASH:=b447822717a5e05e4f61e0c7bbb37e80feb76f5df1984a49289ec6d25540b08f
+PKG_SOURCE_DATE:=2026-12-16
+PKG_SOURCE_VERSION:=186f525ea24f5b9873383cb29c1a54f1c356c135
+PKG_MIRROR_HASH:=b066a086ff343e3f4938b2819c721629dd4403b324f14e15dc88873a16572ddd
 
 PKG_BUILD_DEPENDS:=rust/host
 endif
