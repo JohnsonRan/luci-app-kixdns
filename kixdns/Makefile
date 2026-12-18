@@ -19,7 +19,18 @@ PKG_SOURCE_DATE:=2026-12-16
 PKG_SOURCE_VERSION:=186f525ea24f5b9873383cb29c1a54f1c356c135
 PKG_MIRROR_HASH:=b066a086ff343e3f4938b2819c721629dd4403b324f14e15dc88873a16572ddd
 
+# Use the core rust-values.mk when present: its RUST_ARCH_DEPENDS has no
+# @!USE_RUST_TOOLCHAIN restriction, so the package stays visible with either
+# the prebuilt or the source-built Rust toolchain. Capture the values now,
+# because the feeds rust-values.mk included later by rust-package.mk redefines them.
+ifneq ($(wildcard $(TOPDIR)/include/rust-values.mk),)
+include $(TOPDIR)/include/rust-values.mk
+KIXDNS_RUST_DEPENDS:=$(RUST_ARCH_DEPENDS)
+PKG_BUILD_DEPENDS:=$(RUST_PKG_BUILD_DEPENDS)
+else
+KIXDNS_RUST_DEPENDS=$(RUST_ARCH_DEPENDS)
 PKG_BUILD_DEPENDS:=rust/host
+endif
 endif
 
 PKG_LICENSE:=GPL-3.0-only
@@ -54,7 +65,7 @@ define Package/kixdns
   SUBMENU:=IP Addresses and Names
   TITLE:=High-performance non-recursive DNS forwarding server
   URL:=https://github.com/olicesx/kixdns
-  DEPENDS:=$(if $(KIXDNS_USE_PREBUILT),,$(RUST_ARCH_DEPENDS))
+  DEPENDS:=$(if $(KIXDNS_USE_PREBUILT),,$(KIXDNS_RUST_DEPENDS))
 endef
 
 define Package/kixdns/description
