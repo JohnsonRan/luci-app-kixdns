@@ -46,6 +46,13 @@ include $(TOPDIR)/feeds/packages/lang/rust/rust-package.mk
 # onto OpenWrt's target compiler instead of rust-package.mk's host CC.
 KIXDNS_AWS_LC_CC_ENV:=AWS_LC_SYS_CC_$(subst -,_,$(RUSTC_TARGET_ARCH))
 CARGO_PKG_VARS += $(KIXDNS_AWS_LC_CC_ENV)=$(TARGET_CC_NOCACHE)
+
+# rust-package.mk builds with --offline and the git source has no vendor
+# directory, so fetch the crates up front.
+define Build/Prepare
+	$(call Build/Prepare/Default)
+	cd $(PKG_BUILD_DIR) && $(CARGO_PKG_VARS) $(CARGO) fetch --locked
+endef
 else
 # No source archive or Rust toolchain is needed when CI supplied the binary.
 define Build/Prepare
