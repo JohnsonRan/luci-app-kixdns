@@ -40,7 +40,16 @@ PKG_BUILD_PARALLEL:=1
 include $(INCLUDE_DIR)/package.mk
 
 ifeq ($(KIXDNS_USE_PREBUILT),)
+# Prefer the core rust-package.mk: only its CARGO_PKG_CONFIG_VARS carries the
+# rustc target wrapper (-Zdylib-lto, immediate-abort, location-detail) that
+# matches how the shipped libstd-rust was built. The feeds one drops it, and
+# the final link then fails with "panic_abort does not have the panic
+# strategy abort".
+ifneq ($(wildcard $(INCLUDE_DIR)/rust-package.mk),)
+include $(INCLUDE_DIR)/rust-package.mk
+else
 include $(TOPDIR)/feeds/packages/lang/rust/rust-package.mk
+endif
 
 # aws-lc-sys runs C compiler probes during its build script. Force those probes
 # onto OpenWrt's target compiler instead of rust-package.mk's host CC.
