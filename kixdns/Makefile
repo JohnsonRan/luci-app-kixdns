@@ -47,6 +47,10 @@ ifeq ($(KIXDNS_USE_PREBUILT),)
 # strategy abort".
 ifneq ($(wildcard $(INCLUDE_DIR)/rust-package.mk),)
 include $(INCLUDE_DIR)/rust-package.mk
+# The core toolchain links std dynamically (libstd-<hash>.so), which is
+# shipped by libstd-rust; without this dependency the packaging step fails
+# with "missing dependencies for the following libraries".
+KIXDNS_LIBSTD_DEPENDS:=+libstd-rust
 else
 include $(TOPDIR)/feeds/packages/lang/rust/rust-package.mk
 endif
@@ -81,7 +85,7 @@ define Package/kixdns
   SUBMENU:=IP Addresses and Names
   TITLE:=High-performance non-recursive DNS forwarding server
   URL:=https://github.com/olicesx/kixdns
-  DEPENDS:=$(if $(KIXDNS_USE_PREBUILT),,$(KIXDNS_RUST_DEPENDS))
+  DEPENDS:=$(if $(KIXDNS_USE_PREBUILT),,$(KIXDNS_RUST_DEPENDS) $(KIXDNS_LIBSTD_DEPENDS))
 endef
 
 define Package/kixdns/description
